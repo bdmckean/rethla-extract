@@ -1,5 +1,7 @@
 # Rethlasoft Extract
 
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+
 Speaker-diarized transcripts from audio. See [`docs/PRD.md`](docs/PRD.md). **Hosted production** targets the shared self-hosting platform described in **§5.15** (Coolify, Traefik/Caddy, Postgres, Redis, MinIO, Stripe, shared auth—see linked platform PRD there).
 
 ## Privacy & Security
@@ -69,3 +71,7 @@ frontend/   # Vite React SPA
 data/       # Local audio/output (gitignored except .gitkeep)
 docs/       # PRD
 ```
+
+## License
+
+Licensed under the [Apache License, Version 2.0](LICENSE).

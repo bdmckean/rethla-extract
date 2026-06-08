@@ -123,6 +123,23 @@ type UsageSummary = {
   total_elapsed_sec: number
 }
 
+type AdminUser = {
+  id: string
+  email: string
+  role: 'user' | 'admin'
+  status: string
+  created_at: string
+}
+
+type AdminUsageSummary = {
+  user_id: string
+  email: string
+  total_runs: number
+  completed_runs: number
+  failed_runs: number
+  total_elapsed_sec: number
+}
+
 type UiLang = 'en' | 'es'
 
 type UiCopy = Record<string, string>
@@ -272,6 +289,40 @@ const UI_STRINGS: Record<UiLang, UiCopy> = {
     align: 'Align',
     diarize: 'Diarize',
     finalize: 'Finalize',
+    adminPanel: 'Admin Panel',
+    navAdmin: 'Admin',
+    adminOnly: 'Admin access required',
+    users: 'Users',
+    usage: 'Usage',
+    createUser: 'Create User',
+    email: 'Email',
+    password: 'Password',
+    role: 'Role',
+    status: 'Status',
+    createdAt: 'Created',
+    actions: 'Actions',
+    promoteToAdmin: 'Promote to Admin',
+    demoteToUser: 'Demote to User',
+    changeRole: 'Change Role',
+    creating: 'Creating...',
+    userCreated: 'User created successfully',
+    createUserFailed: 'Failed to create user',
+    roleChangeFailed: 'Failed to change role',
+    roleChanged: 'Role changed successfully',
+    confirmPromote: 'Promote this user to admin?',
+    confirmDemote: 'Demote this admin to regular user?',
+    searchUsers: 'Search by email...',
+    noUsers: 'No users found',
+    totalRuns: 'Total Runs',
+    completedRuns: 'Completed Runs',
+    failedRuns: 'Failed Runs',
+    totalElapsed: 'Total Time',
+    loadingUsers: 'Loading users...',
+    loadingUsage: 'Loading usage data...',
+    refreshUsers: 'Refresh',
+    adminLoadFailed: 'Failed to load admin data',
+    user: 'User',
+    admin: 'Admin',
   },
   es: {
     appTitle: 'App de Transcripciones',
@@ -418,6 +469,40 @@ const UI_STRINGS: Record<UiLang, UiCopy> = {
     align: 'Alinear',
     diarize: 'Diarizar',
     finalize: 'Finalizar',
+    adminPanel: 'Panel de Administración',
+    navAdmin: 'Admin',
+    adminOnly: 'Se requiere acceso de administrador',
+    users: 'Usuarios',
+    usage: 'Uso',
+    createUser: 'Crear Usuario',
+    email: 'Correo',
+    password: 'Contraseña',
+    role: 'Rol',
+    status: 'Estado',
+    createdAt: 'Creado',
+    actions: 'Acciones',
+    promoteToAdmin: 'Promover a Admin',
+    demoteToUser: 'Degradar a Usuario',
+    changeRole: 'Cambiar Rol',
+    creating: 'Creando...',
+    userCreated: 'Usuario creado correctamente',
+    createUserFailed: 'No se pudo crear el usuario',
+    roleChangeFailed: 'No se pudo cambiar el rol',
+    roleChanged: 'Rol cambiado correctamente',
+    confirmPromote: '¿Promover este usuario a administrador?',
+    confirmDemote: '¿Degradar este administrador a usuario regular?',
+    searchUsers: 'Buscar por correo...',
+    noUsers: 'No se encontraron usuarios',
+    totalRuns: 'Ejecuciones Totales',
+    completedRuns: 'Ejecuciones Completadas',
+    failedRuns: 'Ejecuciones Fallidas',
+    totalElapsed: 'Tiempo Total',
+    loadingUsers: 'Cargando usuarios...',
+    loadingUsage: 'Cargando datos de uso...',
+    refreshUsers: 'Actualizar',
+    adminLoadFailed: 'No se pudieron cargar los datos de administración',
+    user: 'Usuario',
+    admin: 'Admin',
   },
 }
 
@@ -462,9 +547,11 @@ function transcriptFileUrl(outputDir: string, fileName: string): string {
   return `/api/output/file?${q}`
 }
 
-function routeFromHash(): 'home' | 'app' {
+function routeFromHash(): 'home' | 'app' | 'admin' {
   const h = window.location.hash.replace(/^#\/?/, '')
-  return h === 'app' ? 'app' : 'home'
+  if (h === 'app') return 'app'
+  if (h === 'admin') return 'admin'
+  return 'home'
 }
 
 function HomeView({ t, onOpenApp }: { t: UiCopy; onOpenApp: () => void }) {
@@ -522,6 +609,319 @@ function HomeView({ t, onOpenApp }: { t: UiCopy; onOpenApp: () => void }) {
             <li key={i}>{item}</li>
           ))}
         </ul>
+      </section>
+    </main>
+  )
+}
+
+function AdminView({ t }: { t: UiCopy }) {
+  const [activeTab, setActiveTab] = useState<'users' | 'usage'>('users')
+  const [users, setUsers] = useState<AdminUser[]>([])
+  const [usageSummary, setUsageSummary] = useState<AdminUsageSummary[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [searchQuery, setSearchQuery] = useState('')
+
+  // Create user form state
+  const [showCreateForm, setShowCreateForm] = useState(false)
+  const [newUserEmail, setNewUserEmail] = useState('')
+  const [newUserPassword, setNewUserPassword] = useState('')
+  const [newUserRole, setNewUserRole] = useState<'user' | 'admin'>('user')
+  const [createBusy, setCreateBusy] = useState(false)
+  const [createError, setCreateError] = useState<string | null>(null)
+  const [createSuccess, setCreateSuccess] = useState<string | null>(null)
+
+  const loadUsers = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const r = await fetch('/api/admin/users')
+      if (!r.ok) {
+        const raw = await r.text()
+        throw new Error(raw || `HTTP ${r.status}`)
+      }
+      const data = (await r.json()) as { items: AdminUser[] }
+      setUsers(data.items)
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : t.adminLoadFailed)
+      setUsers([])
+    } finally {
+      setLoading(false)
+    }
+  }, [t.adminLoadFailed])
+
+  const loadUsageSummary = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const r = await fetch('/api/admin/usage-summary')
+      if (!r.ok) {
+        const raw = await r.text()
+        throw new Error(raw || `HTTP ${r.status}`)
+      }
+      const data = (await r.json()) as { items: AdminUsageSummary[] }
+      setUsageSummary(data.items)
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : t.adminLoadFailed)
+      setUsageSummary([])
+    } finally {
+      setLoading(false)
+    }
+  }, [t.adminLoadFailed])
+
+  useEffect(() => {
+    if (activeTab === 'users') {
+      void loadUsers()
+    } else {
+      void loadUsageSummary()
+    }
+  }, [activeTab, loadUsers, loadUsageSummary])
+
+  async function changeUserRole(userId: string, currentRole: 'user' | 'admin') {
+    const newRole = currentRole === 'admin' ? 'user' : 'admin'
+    const confirmMsg = newRole === 'admin' ? t.confirmPromote : t.confirmDemote
+    if (!window.confirm(confirmMsg)) return
+
+    try {
+      const r = await fetch(`/api/admin/users/${userId}/role`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role: newRole }),
+      })
+      if (!r.ok) {
+        const raw = await r.text()
+        throw new Error(raw || `HTTP ${r.status}`)
+      }
+      await loadUsers()
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : t.roleChangeFailed)
+    }
+  }
+
+  async function createUser(e: React.FormEvent) {
+    e.preventDefault()
+    setCreateError(null)
+    setCreateSuccess(null)
+    setCreateBusy(true)
+    try {
+      const r = await fetch('/api/admin/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: newUserEmail,
+          password: newUserPassword,
+          role: newUserRole,
+        }),
+      })
+      if (!r.ok) {
+        const raw = await r.text()
+        throw new Error(raw || `HTTP ${r.status}`)
+      }
+      setCreateSuccess(t.userCreated)
+      setNewUserEmail('')
+      setNewUserPassword('')
+      setNewUserRole('user')
+      setShowCreateForm(false)
+      await loadUsers()
+    } catch (e: unknown) {
+      setCreateError(e instanceof Error ? e.message : t.createUserFailed)
+    } finally {
+      setCreateBusy(false)
+    }
+  }
+
+  const filteredUsers = users.filter((u) =>
+    u.email.toLowerCase().includes(searchQuery.toLowerCase())
+  )
+
+  return (
+    <main className="admin-panel">
+      <section className="panel">
+        <h2>{t.adminPanel}</h2>
+
+        <div className="admin-tabs">
+          <button
+            type="button"
+            className={activeTab === 'users' ? 'active' : 'secondary'}
+            onClick={() => setActiveTab('users')}
+          >
+            {t.users}
+          </button>
+          <button
+            type="button"
+            className={activeTab === 'usage' ? 'active' : 'secondary'}
+            onClick={() => setActiveTab('usage')}
+          >
+            {t.usage}
+          </button>
+        </div>
+
+        {error && (
+          <p className="err" role="alert">
+            {error}
+          </p>
+        )}
+
+        {activeTab === 'users' && (
+          <div className="admin-tab-content">
+            <div className="admin-actions-bar">
+              <input
+                type="text"
+                className="admin-search"
+                placeholder={t.searchUsers}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+              <button
+                type="button"
+                onClick={() => setShowCreateForm(!showCreateForm)}
+              >
+                {showCreateForm ? t.dismissJob : t.createUser}
+              </button>
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => void loadUsers()}
+                disabled={loading}
+              >
+                {t.refreshUsers}
+              </button>
+            </div>
+
+            {showCreateForm && (
+              <form className="form admin-create-form" onSubmit={createUser}>
+                <h3>{t.createUser}</h3>
+                <label className="field">
+                  <span>{t.email}</span>
+                  <input
+                    type="email"
+                    value={newUserEmail}
+                    onChange={(e) => setNewUserEmail(e.target.value)}
+                    required
+                  />
+                </label>
+                <label className="field">
+                  <span>{t.password}</span>
+                  <input
+                    type="password"
+                    value={newUserPassword}
+                    onChange={(e) => setNewUserPassword(e.target.value)}
+                    minLength={8}
+                    required
+                  />
+                </label>
+                <label className="field">
+                  <span>{t.role}</span>
+                  <select
+                    value={newUserRole}
+                    onChange={(e) => setNewUserRole(e.target.value as 'user' | 'admin')}
+                  >
+                    <option value="user">{t.user}</option>
+                    <option value="admin">{t.admin}</option>
+                  </select>
+                </label>
+                {createError && (
+                  <p className="err small" role="alert">
+                    {createError}
+                  </p>
+                )}
+                {createSuccess && <p className="ok small">{createSuccess}</p>}
+                <button type="submit" disabled={createBusy}>
+                  {createBusy ? t.creating : t.createUser}
+                </button>
+              </form>
+            )}
+
+            {loading && <p className="muted">{t.loadingUsers}</p>}
+            {!loading && filteredUsers.length === 0 && <p className="muted">{t.noUsers}</p>}
+            {!loading && filteredUsers.length > 0 && (
+              <div className="admin-table-wrapper">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>{t.email}</th>
+                      <th>{t.role}</th>
+                      <th>{t.status}</th>
+                      <th>{t.createdAt}</th>
+                      <th>{t.actions}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredUsers.map((user) => (
+                      <tr key={user.id}>
+                        <td>
+                          <code>{user.email}</code>
+                        </td>
+                        <td>
+                          <span className={`role-badge role-badge--${user.role}`}>
+                            {user.role}
+                          </span>
+                        </td>
+                        <td>{user.status}</td>
+                        <td className="muted small">{formatDateTime(user.created_at)}</td>
+                        <td>
+                          <button
+                            type="button"
+                            className="secondary small-btn"
+                            onClick={() => void changeUserRole(user.id, user.role)}
+                          >
+                            {user.role === 'admin' ? t.demoteToUser : t.promoteToAdmin}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === 'usage' && (
+          <div className="admin-tab-content">
+            <div className="admin-actions-bar">
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => void loadUsageSummary()}
+                disabled={loading}
+              >
+                {t.refreshUsers}
+              </button>
+            </div>
+
+            {loading && <p className="muted">{t.loadingUsage}</p>}
+            {!loading && usageSummary.length === 0 && <p className="muted">{t.noUsers}</p>}
+            {!loading && usageSummary.length > 0 && (
+              <div className="admin-table-wrapper">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>{t.email}</th>
+                      <th>{t.totalRuns}</th>
+                      <th>{t.completedRuns}</th>
+                      <th>{t.failedRuns}</th>
+                      <th>{t.totalElapsed}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {usageSummary.map((item) => (
+                      <tr key={item.user_id}>
+                        <td>
+                          <code>{item.email}</code>
+                        </td>
+                        <td>{item.total_runs}</td>
+                        <td>{item.completed_runs}</td>
+                        <td>{item.failed_runs}</td>
+                        <td>{formatDuration(item.total_elapsed_sec)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
       </section>
     </main>
   )
@@ -603,7 +1003,7 @@ function App() {
   })
   const clientSessionId = useMemo(() => getClientSessionId(), [])
   const [health, setHealth] = useState<HealthResponse | null>(null)
-  const [mainRoute, setMainRoute] = useState<'home' | 'app'>(() => routeFromHash())
+  const [mainRoute, setMainRoute] = useState<'home' | 'app' | 'admin'>(() => routeFromHash())
   const [authUser, setAuthUser] = useState<AuthUser | null>(null)
   const [authBusy, setAuthBusy] = useState(true)
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
@@ -616,6 +1016,9 @@ function App() {
   }
   const goApp = () => {
     window.location.hash = 'app'
+  }
+  const goAdmin = () => {
+    window.location.hash = 'admin'
   }
 
   const [outputDir, setOutputDir] = useState(sessionInit?.outputDir ?? '')
@@ -1119,13 +1522,27 @@ function App() {
           </div>
           <div className="app-header-actions">
             {authUser && <span className="muted small">{t.authWelcome} <code>{authUser.email}</code></span>}
-            {mainRoute === 'app' ? (
+            {mainRoute === 'home' ? (
+              <button type="button" onClick={goApp}>
+                {t.navApp}
+              </button>
+            ) : mainRoute === 'app' ? (
               <button type="button" className="secondary" onClick={goHome}>
                 {t.navHome}
               </button>
-            ) : (
-              <button type="button" onClick={goApp}>
-                {t.navApp}
+            ) : mainRoute === 'admin' ? (
+              <>
+                <button type="button" className="secondary" onClick={goApp}>
+                  {t.navApp}
+                </button>
+                <button type="button" className="secondary" onClick={goHome}>
+                  {t.navHome}
+                </button>
+              </>
+            ) : null}
+            {authUser?.role === 'admin' && mainRoute !== 'admin' && (
+              <button type="button" onClick={goAdmin}>
+                {t.navAdmin}
               </button>
             )}
             {authUser && (

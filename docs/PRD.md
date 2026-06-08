@@ -1,7 +1,7 @@
 # Product Requirements Document: Transcript App
 
-**Status:** Draft  
-**Last updated:** 2026-05-06 (v0.10 — Legal, terms, privacy, and compliance requirements)
+**Status:** Draft
+**Last updated:** 2026-05-28 (v0.11 — Multi-app deployment strategy analysis)
 
 ## 1. Summary
 
@@ -30,6 +30,115 @@ Development proceeds in **seven** phases. Later phases build on the core extract
 | **7 — App platform deployment** | Run the hosted product on the **shared self-hosting platform** (**§5.15**): Coolify/Docker, Traefik/Caddy, Postgres, Redis, MinIO, Stripe, shared auth, workers, observability—so operations match the multi-app platform rather than ad-hoc hosting. |
 
 **Phases 1–6 as a learning loop:** They are used to **evaluate** the full **internet stack** and **deployment mechanisms** (how the app is built, shipped, configured, and operated online). **Phases 5 and 6 may be iterated** (repeated or refined) until the team has a clear, **cost-effective** and **time-efficient** way to implement **Phase 7** on the app platform. Phase 7 is not a hard deadline immediately after a single pass of 5–6; it follows confidence in the approach.
+
+### 1.2 Multi-app deployment strategy (PaaS vs self-hosted)
+
+**Context:** The platform described in §5.15 is designed for **multiple applications** sharing infrastructure (auth, database, storage, billing). This section documents the **strategic deployment path** for teams building a multi-app ecosystem.
+
+#### 1.2.1 Deployment options comparison
+
+| Approach | Time to First Deploy | Long-term SDLC | Cost (5 apps, 2 years) | Platform Goals |
+|----------|---------------------|----------------|------------------------|----------------|
+| **PaaS → Migrate** | 2-4 hours | **Inconsistent**: PaaS patterns + self-hosted patterns | ~$17,000 (includes migration work) | ❌ Requires migration |
+| **Self-hosted (Day 1)** | 2-4 weeks (first app) | **Consistent**: One deployment workflow | ~$2,000 | ✅ Aligned from start |
+
+#### 1.2.2 PaaS iteration strategy (traditional approach)
+
+The traditional "learning loop" (Phases 5-6 iteration) involves:
+
+1. **Phase 5a**: Deploy to PaaS (Render/Railway) — Learn deployment basics
+2. **Phase 5b**: Experiment with configurations — Learn scaling patterns
+3. **Phase 6**: Add payments on PaaS — Validate business model
+4. **Phase 7**: Migrate to self-hosted — Rewrite deployment configs
+
+**Benefits:**
+- ✅ Fast first deployment (hours vs weeks)
+- ✅ Managed infrastructure (SSL, backups, monitoring)
+- ✅ Low cognitive load (focus on app, not servers)
+
+**Costs for multi-app platform:**
+- ❌ **Each app is isolated**: No shared auth, no shared database, separate billing
+- ❌ **Deployment divergence**: Each app uses platform-specific configs (`render.yaml`, etc.)
+- ❌ **Migration tax**: 12-14 weeks to migrate 5 apps to self-hosted
+- ❌ **Throwaway work**: PaaS configurations unused after migration
+- ❌ **Architectural constraints**: Cannot implement §5.15 shared services on PaaS
+
+**When PaaS makes sense:**
+- Single standalone app (not part of a platform)
+- No production/deployment experience on the team
+- Need to validate product-market fit in days, not weeks
+- Willing to pay higher operational costs long-term
+
+#### 1.2.3 Direct self-hosted strategy (multi-app optimized)
+
+For teams with production experience building a **multi-app platform**:
+
+**Phase progression:**
+1. **Weeks 1-4**: Set up self-hosted infrastructure (one-time: Hetzner VPS, Docker, PostgreSQL, Redis)
+2. **Phase 1-4**: Build app locally (same as PaaS path)
+3. **Phase 5**: Deploy app 1 to self-hosted (learn Coolify/deployment workflow)
+4. **Phase 6**: Add payments (Stripe integration, same effort as PaaS)
+5. **Phase 7**: Add Coolify orchestration (if not already using it)
+6. **Apps 2-5**: Reuse deployment patterns (30 min per app vs. starting from scratch)
+
+**Benefits for multi-app SDLC:**
+- ✅ **Consistent workflow**: Same deployment for all apps (Docker Compose or Coolify)
+- ✅ **Shared services**: Single PostgreSQL with per-app databases, shared auth from day 1
+- ✅ **Dev-prod parity**: `docker-compose.yml` works locally and in production
+- ✅ **No migration**: Already on target platform when adding apps 2-5
+- ✅ **Platform architecture**: §5.15 shared auth, billing, storage achievable immediately
+- ✅ **Cost-effective**: $60-200/mo for all apps vs $20/app on PaaS
+
+**Initial time investment:**
+- First app: +2-3 weeks for infrastructure setup (vs PaaS)
+- Apps 2-5: Same or faster (shared infrastructure already exists)
+- Net: Break-even by app 2-3; significant savings over 5+ apps
+
+**SDLC workflow example** (adding feature to app 3):
+```bash
+# Develop locally (same environment as production)
+docker-compose up
+git commit -m "Add feature" && git push
+
+# Production auto-deploys via Coolify webhook
+# Check Coolify dashboard for logs/status
+# Rollback in dashboard if needed (same Docker Compose config)
+```
+
+#### 1.2.4 Decision guidance
+
+**Choose direct self-hosted (skip PaaS iteration) if:**
+- ✅ Team has AWS/GCP/production deployment experience
+- ✅ Building a **multi-app platform** (2+ apps planned)
+- ✅ Want shared auth, database, billing across apps (§5.15)
+- ✅ Comfortable with Docker, nginx/Traefik, PostgreSQL
+- ✅ Need GPU workers (not available/expensive on PaaS)
+
+**Choose PaaS iteration (traditional Phases 5-6 loop) if:**
+- ✅ Building a **single standalone app**
+- ✅ No one on team has deployed production apps before
+- ✅ Need deployment in hours (urgent market validation)
+- ✅ Want zero infrastructure management (willing to pay premium)
+- ✅ Plan to stay on PaaS long-term (not migrating to self-hosted)
+
+#### 1.2.5 Recommendation for this project
+
+**Transcript App is the first of multiple planned applications** on a shared platform (§5.15). Given team production experience:
+
+**Skip PaaS; deploy directly to self-hosted infrastructure:**
+1. **Phase 1-4**: Build locally as documented
+2. **Phase 5**: Deploy to VPS with Docker Compose → Add Coolify orchestration
+3. **Phase 6**: Integrate Stripe (same as would be done on PaaS)
+4. **Phase 7**: Platform is already in place; focus on observability and scaling
+
+This path:
+- Eliminates 12-14 weeks of migration work when adding apps 2-5
+- Establishes §5.15 shared services from day 1 (auth, database, storage)
+- Creates consistent SDLC patterns reusable across all platform apps
+- Reduces long-term costs ($100-200/mo for 5 apps vs $105/mo on PaaS)
+- Aligns with platform architecture from first deployment
+
+**Migration path:** If initial deployment uses manual Docker Compose on VPS (simplest start), migrating to Coolify later is **non-breaking** (Coolify uses Docker Compose natively).
 
 ## 2. Goals
 
@@ -330,6 +439,7 @@ For any **internet-accessible** deployment where users **create accounts**, **up
 | 0.8 | 2025-03-26 | **§1.1** — Phases 4–7: admin panel; internet deploy; payments; app platform (**§5.15**); Phases 1–4 local; Phases 1–6 evaluate stack + iterate on 5–6 before Phase 7 |
 | 0.9 | 2026-04-01 | **§5.4.1** — Phase 2 local UI: progress (phase, %, elapsed), best-effort ETA, SSE/WS/poll; completed extractions list; discovery rule; **§1.1** Phase 2 row updated |
 | 0.10 | 2026-05-06 | **§5.16** — Legal, terms, privacy, and compliance: ToS, Privacy Policy, cookies/tracking, payment terms, acceptance/versioning, DPA note, local vs hosted; **§6** privacy bullet cross-ref; **§8** hosted success criterion for published policies |
+| 0.11 | 2026-05-28 | **§1.2** — Multi-app deployment strategy: PaaS vs self-hosted comparison for multi-app platform; SDLC analysis; cost/time comparison; decision guidance recommending direct self-hosted for teams with production experience building 2+ apps |
 
 ## 10. Recommended implementation: WhisperX pipeline (`transcribe_v2` approach)
 
