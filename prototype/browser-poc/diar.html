@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8"><title>Browser diarization PoC</title>
+<body style="font:14px monospace"><h3>Browser diarization PoC</h3>
+<div>audio <input id="audio" value="merche10.wav"> emb <input id="emb" size="50" value="onnx-community/wespeaker-voxceleb-resnet34-LM"> k <input id="k" size="2" value="2"> thr <input id="thr" size="4" value="0.5"> <button id="go">run</button></div>
+<pre id="log"></pre>
+<script type="module">
+const log = (m) => (document.getElementById("log").textContent += m + "\n");
+window.RESULT = null;
+document.getElementById("go").onclick = async () => {
+  const v = (id) => document.getElementById(id).value;
+  log("webgpu: " + !!navigator.gpu);
+  const buf = await (await fetch(v("audio"))).arrayBuffer();
+  const audio = (await new AudioContext({ sampleRate: 16000 }).decodeAudioData(buf)).getChannelData(0);
+  const w = new Worker("diar-worker.js", { type: "module" });
+  w.onmessage = ({ data }) => {
+    if (data.type === "done") { window.RESULT = data; log(`DONE load ${data.loadSec.toFixed(1)}s seg ${data.segSec.toFixed(1)}s emb ${data.embSec.toFixed(1)}s (${data.nseg} segs, ${data.nclusters} clusters) audio ${data.audioSec.toFixed(0)}s`); }
+    else log(data.type + ": " + (data.msg || ""));
+  };
+  w.postMessage({ audio, device: "webgpu", embModel: v("emb"), k: +v("k") || 0, thr: +v("thr") });
+};
+</script>

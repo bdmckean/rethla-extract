@@ -1,0 +1,54 @@
+<!doctype html>
+<meta charset="utf-8"><title>Browser transcript pipeline PoC</title>
+<body style="font:14px monospace"><h3>ASR + diarization + merge (all in browser)</h3>
+<div>audio <input id="audio" value="merche10.wav"> k <input id="k" size="2" value="2"> thr <input id="thr" size="4" value="0.5"> <button id="go">run</button></div>
+<pre id="log"></pre>
+<script type="module">
+const log = (m) => { document.getElementById("log").textContent += `[${((performance.now()-T0)/1000).toFixed(0)}s] ${m}\n`; console.log(m); };
+let T0 = performance.now();
+window.RESULT = null;
+const runWorker = (url, msg) => new Promise((res, rej) => {
+  const w = new Worker(url, { type: "module" });
+  w.onmessage = ({ data }) => { if (data.type === "done") { w.terminate(); res(data); } else if (data.type === "error") { w.terminate(); rej(new Error(data.msg)); } else if (data.type === "log") log(data.msg); };
+  w.postMessage(msg);
+});
+// assign each ASR chunk the speaker with greatest time overlap (nearest segment if none), then merge neighbours
+function merge(chunks, timeline) {
+  const out = [];
+  for (const c of chunks) {
+    const [s, e0] = c.timestamp; const e = e0 ?? s + 2;
+    const ov = {};
+    let near = null, nd = Infinity;
+    for (const t of timeline) {
+      const o = Math.min(e, t.end) - Math.max(s, t.start);
+      if (o > 0) ov[t.spk] = (ov[t.spk] || 0) + o;
+      const d = Math.max(t.start - e, s - t.end, 0); if (d < nd) { nd = d; near = t.spk; }
+    }
+    const best = Object.entries(ov).sort((a, b) => b[1] - a[1])[0];
+    const spk = best ? +best[0] : near;
+    const last = out[out.length - 1];
+    if (last && last.spk === spk && s - last.end < 2) { last.end = e; last.text += " " + c.text.trim(); }
+    else out.push({ start: s, end: e, spk, text: c.text.trim() });
+  }
+  return out;
+}
+document.getElementById("go").onclick = async () => {
+  const v = (id) => document.getElementById(id).value;
+  T0 = performance.now();
+  try {
+    log("webgpu: " + !!navigator.gpu);
+    const buf = await (await fetch(v("audio"))).arrayBuffer();
+    const audio = (await new AudioContext({ sampleRate: 16000 }).decodeAudioData(buf)).getChannelData(0);
+    log(`audio ${(audio.length / 16000).toFixed(0)}s`);
+    const t0 = performance.now();
+    const asr = await runWorker("worker.js", { audio: audio.slice(), model: "onnx-community/whisper-large-v3-turbo", dtype: "q4", language: "es", wordTs: false });
+    log(`ASR done ${asr.asrSec.toFixed(0)}s (${asr.out.chunks.length} chunks)`);
+    const dia = await runWorker("diar-worker.js", { audio, device: "webgpu", embModel: "onnx-community/wespeaker-voxceleb-resnet34-LM", k: +v("k") || 0, thr: +v("thr") });
+    log(`diarization done: seg ${dia.segSec.toFixed(0)}s emb ${dia.embSec.toFixed(0)}s, ${dia.nclusters} clusters`);
+    const merged = merge(asr.out.chunks, dia.timeline);
+    const totalSec = (performance.now() - t0) / 1000;
+    window.RESULT = { merged, asr: { asrSec: asr.asrSec, loadSec: asr.loadSec, text: asr.out.text, chunks: asr.out.chunks }, dia: { timeline: dia.timeline, segSec: dia.segSec, embSec: dia.embSec, clSec: dia.clSec, nclusters: dia.nclusters, loadSec: dia.loadSec }, audioSec: audio.length / 16000, totalSec };
+    log(`DONE total ${totalSec.toFixed(0)}s for ${(audio.length/16000).toFixed(0)}s audio; ${merged.length} speaker turns`);
+  } catch (e) { log("error: " + e.message); }
+};
+</script>

@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Browser ASR PoC</title>
+<body style="font:14px monospace">
+<h3>Browser Whisper PoC</h3>
+<div>model <input id="model" size="50" value="onnx-community/whisper-large-v3-turbo"> dtype <input id="dtype" size="6" value="q4"> lang <input id="lang" size="3" value="es"> audio <input id="audio" value="merche10.wav"> <label><input type="checkbox" id="word">word ts</label> <button id="go">run</button></div>
+<pre id="log"></pre>
+<script type="module">
+const log = (m) => (document.getElementById("log").textContent += m + "\n");
+window.RESULT = null;
+document.getElementById("go").onclick = async () => {
+  const v = (id) => document.getElementById(id).value;
+  log("webgpu: " + !!navigator.gpu);
+  const buf = await (await fetch(v("audio"))).arrayBuffer();
+  const ctx = new AudioContext({ sampleRate: 16000 });
+  const audio = (await ctx.decodeAudioData(buf)).getChannelData(0);
+  log(`audio ${(audio.length / 16000).toFixed(0)}s`);
+  const w = new Worker("worker.js", { type: "module" });
+  w.onmessage = ({ data }) => {
+    if (data.type === "dl") return;
+    if (data.type === "done") { window.RESULT = data; log(`DONE load ${data.loadSec.toFixed(1)}s asr ${data.asrSec.toFixed(1)}s for ${data.audioSec.toFixed(0)}s audio (RTF ${(data.asrSec/data.audioSec).toFixed(2)})`); }
+    else log(data.type + ": " + (data.msg || ""));
+  };
+  w.postMessage({ audio, model: v("model"), dtype: v("dtype"), language: v("lang"), wordTs: document.getElementById("word").checked });
+};
+</script>

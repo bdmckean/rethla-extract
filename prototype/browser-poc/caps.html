@@ -1,0 +1,67 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Browser capability check</title>
+<body style="font:14px monospace">
+<h3>Rethlasoft Extract: browser capability check</h3>
+<p>Runs locally. Nothing is uploaded. Copy the JSON at the bottom into the test matrix.</p>
+<button id="go">run check</button>
+<pre id="out"></pre>
+<script type="module">
+const out = document.getElementById("out");
+const log = (m) => (out.textContent += m + "\n");
+
+async function check() {
+  const r = {
+    ua: navigator.userAgent,
+    cores: navigator.hardwareConcurrency ?? null,
+    deviceMemoryGB: navigator.deviceMemory ?? null, // Chrome only, capped at 8
+    crossOriginIsolated: self.crossOriginIsolated,
+    sharedArrayBuffer: typeof SharedArrayBuffer !== "undefined",
+    moduleWorker: false,
+    opfs: !!(navigator.storage && navigator.storage.getDirectory),
+    webgpu: false,
+  };
+  try {
+    const w = new Worker(URL.createObjectURL(new Blob([""], { type: "text/javascript" })), { type: "module" });
+    w.terminate();
+    r.moduleWorker = true;
+  } catch {}
+  try {
+    const est = await navigator.storage.estimate();
+    r.storageQuotaGB = +(est.quota / 1e9).toFixed(1);
+  } catch {}
+  if (navigator.gpu) {
+    try {
+      const a = await navigator.gpu.requestAdapter();
+      if (a) {
+        r.webgpu = true;
+        const info = a.info ?? (a.requestAdapterInfo ? await a.requestAdapterInfo() : {});
+        r.adapter = { vendor: info.vendor, architecture: info.architecture, device: info.device, description: info.description };
+        r.fp16 = a.features.has("shader-f16");
+        r.maxBufferSizeGB = +(a.limits.maxBufferSize / 1e9).toFixed(2);
+        r.maxStorageBufferGB = +(a.limits.maxStorageBufferBindingSize / 1e9).toFixed(2);
+        // prove a device can actually be created and a big-ish buffer allocated
+        try {
+          const d = await a.requestDevice();
+          const b = d.createBuffer({ size: 512 * 1024 * 1024, usage: GPUBufferUsage.STORAGE });
+          b.destroy();
+          d.destroy();
+          r.alloc512MB = true;
+        } catch (e) { r.alloc512MB = false; r.allocError = String(e); }
+      } else r.adapterNull = true;
+    } catch (e) { r.webgpuError = String(e); }
+  }
+  // Tier: what the app should offer
+  const strong = r.webgpu && r.alloc512MB && r.maxStorageBufferGB >= 1;
+  const ok = r.webgpu && r.alloc512MB;
+  r.recommendation = strong ? "browser: whisper-large-v3-turbo q4"
+    : ok ? "browser: smaller model (medium/small), warn about quality"
+    : "server only (no usable WebGPU)";
+  return r;
+}
+
+document.getElementById("go").onclick = async () => {
+  out.textContent = "";
+  log(JSON.stringify(await check(), null, 2));
+};
+</script>
