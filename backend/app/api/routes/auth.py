@@ -99,4 +99,4 @@ def logout(
 
 @router.get("/me")
 def me(user: CurrentUser = Depends(require_current_user)) -> MeItem:
-    return MeItem.model_validate(user)
+    return MeItem.model_validate(user.model_dump())

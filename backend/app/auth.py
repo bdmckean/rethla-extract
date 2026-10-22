@@ -6,11 +6,20 @@ import os
 import secrets
 from datetime import datetime, timedelta
 
-from fastapi import Cookie, Depends, Header, HTTPException
+import logging
+from urllib.parse import urlparse
+
+from fastapi import Cookie, Depends, Header, HTTPException, Request
 from pydantic import BaseModel
 
 from app.db import SessionLocal
 from app.models import User, UserSession
+
+
+logger = logging.getLogger(__name__)
+
+_LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", ""}
+_LOOPBACK_CLIENTS = {"127.0.0.1", "::1", "localhost"}
 
 
 class CurrentUser(BaseModel):
@@ -96,6 +105,46 @@ def revoke_user_session(token: str) -> None:
             db.commit()
 
 
+def auth_disabled() -> bool:
+    return os.environ.get("AUTH_DISABLED", "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def assert_auth_disabled_is_safe() -> None:
+    """Refuse to start with AUTH_DISABLED outside a local dev setup."""
+    if not auth_disabled():
+        return
+    problems: list[str] = []
+    if cookie_secure_flag():
+        problems.append("AUTH_COOKIE_SECURE is on (looks like a deployed/HTTPS environment)")
+    env = (os.environ.get("APP_ENV") or os.environ.get("ENVIRONMENT") or "").strip().lower()
+    if env in {"prod", "production", "staging", "stage"}:
+        problems.append(f"APP_ENV/ENVIRONMENT is '{env}'")
+    url = os.environ.get("DATABASE_URL", "sqlite:///./data/app.db")
+    if not url.startswith("sqlite"):
+        host = (urlparse(url).hostname or "").lower()
+        if host not in _LOCAL_HOSTS:
+            problems.append(f"DATABASE_URL points at non-local host '{host}'")
+    if problems:
+        raise RuntimeError(
+            "AUTH_DISABLED is set but this does not look like local development: "
+            + "; ".join(problems)
+            + ". Unset AUTH_DISABLED."
+        )
+    logger.warning("AUTH_DISABLED is on: all requests from loopback act as a single dev user. Local use only.")
+
+
+def get_dev_user() -> CurrentUser:
+    email = normalize_email(os.environ.get("AUTH_DEV_EMAIL", "dev@local"))
+    with SessionLocal() as db:
+        user = db.query(User).filter(User.email == email).one_or_none()
+        if user is None:
+            user = User(email=email, password_hash=None, role="user", status="active")
+            db.add(user)
+            db.commit()
+            db.refresh(user)
+        return CurrentUser(id=user.id, email=user.email, role=user.role, status=user.status)
+
+
 def session_to_user(token: str) -> CurrentUser | None:
     token_hash = _hash_session_token(token)
     now = datetime.utcnow()
@@ -114,9 +163,15 @@ def session_to_user(token: str) -> CurrentUser | None:
 
 
 def require_current_user(
+    request: Request,
     auth_cookie: str | None = Cookie(default=None, alias="transcript_app_session"),
     authorization: str | None = Header(default=None),
 ) -> CurrentUser:
+    if auth_disabled():
+        client = request.client.host if request.client else ""
+        if client not in _LOOPBACK_CLIENTS:
+            raise HTTPException(status_code=403, detail="Open mode only accepts local connections")
+        return get_dev_user()
     token: str | None = auth_cookie
     if token is None and authorization and authorization.lower().startswith("bearer "):
         token = authorization[7:].strip()

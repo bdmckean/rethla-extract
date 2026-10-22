@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import './App.css'
 
 const SESSION_KEY = 'transcript_app_ui_session_v1'
+const authDisabled = import.meta.env.VITE_AUTH_DISABLED === 'true'
 const CLIENT_SESSION_KEY = 'transcript_app_client_session_v1'
 const UI_LANG_KEY = 'transcript_app_ui_lang_v1'
 
@@ -1057,6 +1058,12 @@ function App() {
   }, [uiLang])
 
   useEffect(() => {
+    if (authDisabled && window.location.hash === '') {
+      window.location.hash = 'app'
+    }
+  }, [])
+
+  useEffect(() => {
     let cancelled = false
     const loadMe = async () => {
       try {
@@ -1545,7 +1552,10 @@ function App() {
                 {t.navAdmin}
               </button>
             )}
-            {authUser && (
+            {authDisabled && (
+              <span className="muted small">Open mode (no login)</span>
+            )}
+            {authUser && !authDisabled && (
               <button type="button" className="secondary" onClick={() => void logoutAuth()}>
                 {t.authLogout}
               </button>
@@ -1563,12 +1573,12 @@ function App() {
 
       {mainRoute === 'home' ? (
         <HomeView t={t} onOpenApp={goApp} />
-      ) : authBusy ? (
+      ) : authBusy && !authDisabled ? (
         <section className="panel">
           <h2>{t.authTitle}</h2>
           <p className="muted small">{t.authSigningIn}</p>
         </section>
-      ) : !authUser ? (
+      ) : !authUser && !authDisabled ? (
         <section className="panel">
           <h2>{t.authTitle}</h2>
           <p className="muted small">{t.authIntro}</p>

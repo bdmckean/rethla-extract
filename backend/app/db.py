@@ -13,7 +13,10 @@ class Base(DeclarativeBase):
 
 
 def _database_url() -> str:
-    return os.environ.get("DATABASE_URL", "sqlite:///./data/app.db")
+    url = os.environ.get("DATABASE_URL", "sqlite:///./data/app.db")
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://") :]
+    return url
 
 
 def _sqlite_connect_args(url: str) -> dict[str, bool]:
