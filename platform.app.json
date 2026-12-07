@@ -4,6 +4,13 @@
     "name": "RethlaExtract",
     "repo": "git@github.com:bdmckean/rethla-extract.git"
   },
+  "contract": {
+    "version": "1",
+    "uses": [
+      "auth",
+      "data-api"
+    ]
+  },
   "components": [
     {
       "name": "web",
@@ -12,8 +19,13 @@
       "dockerfile": "Dockerfile.prod",
       "port": 80,
       "domains": {
-        "staging": ["staging.rethlaextract.com"],
-        "production": ["rethlaextract.com", "www.rethlaextract.com"]
+        "staging": [
+          "staging.rethlaextract.com"
+        ],
+        "production": [
+          "rethlaextract.com",
+          "www.rethlaextract.com"
+        ]
       },
       "env": {
         "VITE_PLATFORM_SUPABASE_URL": "${platform.auth_url}",
