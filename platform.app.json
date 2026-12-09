@@ -1,0 +1,38 @@
+{
+  "app": {
+    "id": "rethla_extract",
+    "name": "RethlaExtract",
+    "repo": "git@github.com:bdmckean/rethla-extract.git"
+  },
+  "contract": {
+    "version": "1",
+    "uses": [
+      "auth",
+      "data-api"
+    ]
+  },
+  "components": [
+    {
+      "name": "web",
+      "type": "dockerfile",
+      "baseDirectory": "frontend",
+      "dockerfile": "Dockerfile.prod",
+      "port": 80,
+      "domains": {
+        "staging": [
+          "staging.rethlaextract.com"
+        ],
+        "production": [
+          "rethlaextract.com",
+          "www.rethlaextract.com"
+        ]
+      },
+      "env": {
+        "VITE_PLATFORM_SUPABASE_URL": "${platform.auth_url}",
+        "VITE_PLATFORM_SUPABASE_ANON_KEY": "${platform.anon_key}",
+        "VITE_PLATFORM_DATA_API_URL": "${platform.data_api_url}",
+        "VITE_PLATFORM_DATA_SCHEMA": "rethla_extract"
+      }
+    }
+  ]
+}
