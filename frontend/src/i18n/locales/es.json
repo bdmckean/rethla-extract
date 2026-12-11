@@ -1,0 +1,29 @@
+{
+  "nav": {
+    "home": "RethlaExtract",
+    "history": "Historial",
+    "logIn": "Iniciar sesión",
+    "signUp": "Crear cuenta",
+    "signOut": "Cerrar sesión",
+    "switchLanguage": "English"
+  },
+  "welcome": {
+    "continueLocal": "Continuar sin cuenta",
+    "openApp": "Abrir la app"
+  },
+  "footer": {
+    "terms": "Términos",
+    "privacy": "Privacidad",
+    "contact": "Contacto"
+  },
+  "extract": {
+    "audioFile": "Archivo de audio",
+    "folderLabel": "Etiqueta de carpeta (opcional)",
+    "start": "Iniciar extracción"
+  },
+  "history": {
+    "export": "Exportar historial",
+    "deleteAll": "Borrar historial",
+    "deleteAccount": "Eliminar mi cuenta"
+  }
+}
