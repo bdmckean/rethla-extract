@@ -8,16 +8,15 @@ Plan: `docs/first-deploy-plan.md`.
 - The contract lives at `../platform_v/docs/app-contract/README.md` (GitHub `rethlasoft-platform/platform_v`, `docs/app-contract/`).
 
 ## Status
-Not deployed. Frontend rebuilt as the browser-only SPA (phase 1 done; tests, lint, build pass). Still missing: `frontend/Dockerfile.prod`
-(named in `platform.app.json`), reviewed legal text, a real staging sign-in check. See the plan.
+Not deployed. Frontend rebuilt as the browser-only SPA (phase 1 done; tests, lint, build pass). Phase 4 done (`frontend/Dockerfile.prod`, `nginx.conf`; the image builds and serves client routes). Still missing: reviewed legal
+text, a real staging sign-in check, a manual run of the engine in a WebGPU browser. See the plan.
 
 ## Questions for platform
 Add an entry per question: what you expected, what you saw, what you need.
 
-- **2026-12-11: SDK install during the Docker build.** Expected: `npm ci` in `frontend/Dockerfile.prod` can fetch
-  `@rethlasoft-platform/auth` 0.6.0. Saw: it is on GitHub Packages (`npm.pkg.github.com`) and needs `GITHUB_PACKAGES_TOKEN`; the manifest's
-  `components[].env` has no documented way to pass a build secret. Need: how a `dockerfile` component receives that token at build time (a
-  `${...}` reference, a Coolify build secret set by `deploy-app`, or a vendored tarball), and the token must not end up in an image layer.
+- **2026-12-11: SDK install during the Docker build. RESOLVED** by the contract (`auth.md`, `${platform.packages_token}`). The manifest passes
+  `GITHUB_PACKAGES_TOKEN`, and `frontend/Dockerfile.prod` declares it as an `ARG`. Verified locally: the image builds, and its history, env and files
+  hold no token. Note: Coolify also sets manifest env in the running container, so the nginx container holds the token; use a `read:packages` token.
 - **2026-12-11: Is the data layer applied on staging?** Expected: `rethla_extract.extractions` and its policies on staging so sign-in history can
   be tested. Saw: the onboarding plan says built, not applied. Need: confirmation when `provision-data-postgres --staging` and `provision-gotrue
   --staging` have run, so the app can test cloud history.

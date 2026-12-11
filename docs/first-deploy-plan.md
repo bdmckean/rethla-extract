@@ -17,7 +17,7 @@ checkpoints) comes in a later release. *Open: owner to confirm.*
 | 1 Decouple the frontend from the backend | done 2026-12-11 (screens, auth routes, history, engine wrapper, legal draft pages); tests, lint and build pass |
 | 2 Capability inventory (tests first) | done; tests red until phase 1 builds the screens |
 | 3 Platform integration (SDK, auth, history, legal) | mostly built inside phase 1; remaining: real staging sign-in check, reviewed legal text |
-| 4 Container and build | not started |
+| 4 Container and build | done 2026-12-11: image builds with the token as a build arg; nginx serves client routes; 26 MB |
 | 5 Local verification | not started |
 | 6 Platform handoff | not started |
 
