@@ -7,13 +7,6 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
-    // Old server-backed UI only; removed in Phase 1 of docs/first-deploy-plan.md.
-    proxy: {
-      '/api': {
-        target: 'http://127.0.0.1:8000',
-        changeOrigin: true,
-      },
-    },
   },
   test: {
     globals: true,

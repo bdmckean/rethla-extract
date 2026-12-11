@@ -16,6 +16,7 @@ import en from '../i18n/locales/en.json'
 import es from '../i18n/locales/es.json'
 import i18n from '../i18n'
 import { AppRoutes } from '../AppRoutes'
+import { ExtractResult } from '../screens/ExtractResult'
 
 type State = 'signedOut' | 'signedIn'
 type Lang = 'en' | 'es'
@@ -50,7 +51,8 @@ async function renderScreen(path: string, state: State, lng: Lang) {
 
 afterEach(cleanup)
 
-const screens = Object.entries(capabilities.screens) as [string, { path: string; states: State[] }][]
+// Screens with a route are rendered through AppRoutes; component-only screens (the result view) are rendered directly below.
+const screens = Object.entries(capabilities.screens).filter(([, v]) => 'path' in v) as [string, { path: string; states: State[] }][]
 
 describe('capabilities.json is well formed', () => {
   it('has unique ids', () => {
@@ -119,4 +121,34 @@ describe('interactive elements per screen and state (snapshot)', () => {
       })
     }
   }
+})
+
+describe('extract result view (component screen)', () => {
+  const result = {
+    turns: [
+      { start: 0, end: 4, speaker: 0, text: 'hola' },
+      { start: 5, end: 9, speaker: 1, text: 'buenas' },
+    ],
+    audioSeconds: 60,
+    elapsedSeconds: 30,
+    speakers: 2,
+  }
+  for (const lng of capabilities.languages as Lang[]) {
+    it(`every listed capability is reachable (done, ${lng})`, async () => {
+      await i18n.changeLanguage(lng)
+      const { container } = render(<ExtractResult result={result} fileName="a.wav" />)
+      const strings = flatten(LOCALES[lng])
+      const controls = capabilities.capabilities
+        .flatMap((c) => c.where.filter((w) => w.screen === 'extract-result' && w.state === 'done'))
+        .map((w) => resolveControl(w.control as RawControl, strings))
+      expect(controls.length).toBeGreaterThan(0)
+      expectControls(container, controls, `extract result (done, ${lng})`)
+    })
+  }
+
+  it('interactive elements (snapshot)', async () => {
+    await i18n.changeLanguage('en')
+    const { container } = render(<ExtractResult result={result} fileName="a.wav" />)
+    expect(interactiveInventory(container)).toMatchSnapshot()
+  })
 })

@@ -40,6 +40,12 @@
         "signedOut",
         "signedIn"
       ]
+    },
+    "extract-result": {
+      "component": "ExtractResult",
+      "states": [
+        "done"
+      ]
     }
   },
   "capabilities": [
@@ -1025,6 +1031,121 @@
             "by": "role",
             "role": "button",
             "nameKey": "history.deleteAccount"
+          }
+        }
+      ]
+    },
+    {
+      "id": "extract.language",
+      "group": "Extract",
+      "feature": "Say which language is spoken",
+      "description": "A user can choose the spoken language (Spanish or English).",
+      "where": [
+        {
+          "screen": "extract",
+          "state": "signedOut",
+          "control": {
+            "by": "label",
+            "nameKey": "extract.language"
+          }
+        },
+        {
+          "screen": "extract",
+          "state": "signedIn",
+          "control": {
+            "by": "label",
+            "nameKey": "extract.language"
+          }
+        }
+      ]
+    },
+    {
+      "id": "extract.speakers",
+      "group": "Extract",
+      "feature": "Say how many people speak",
+      "description": "A user can enter the number of speakers, or 0 to detect it.",
+      "where": [
+        {
+          "screen": "extract",
+          "state": "signedOut",
+          "control": {
+            "by": "label",
+            "nameKey": "extract.speakers"
+          }
+        },
+        {
+          "screen": "extract",
+          "state": "signedIn",
+          "control": {
+            "by": "label",
+            "nameKey": "extract.speakers"
+          }
+        }
+      ]
+    },
+    {
+      "id": "result.rename-speaker",
+      "group": "Result",
+      "feature": "Name the speakers",
+      "description": "A user can type a name for each detected speaker.",
+      "where": [
+        {
+          "screen": "extract-result",
+          "state": "done",
+          "control": {
+            "by": "label",
+            "nameKey": "extract.speakerNameFirst"
+          }
+        }
+      ]
+    },
+    {
+      "id": "result.download-text",
+      "group": "Result",
+      "feature": "Download the transcript",
+      "description": "A user can download the transcript as plain text.",
+      "where": [
+        {
+          "screen": "extract-result",
+          "state": "done",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "extract.downloadText"
+          }
+        }
+      ]
+    },
+    {
+      "id": "result.download-srt",
+      "group": "Result",
+      "feature": "Download the transcript",
+      "description": "A user can download the transcript as SRT subtitles.",
+      "where": [
+        {
+          "screen": "extract-result",
+          "state": "done",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "extract.downloadSrt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "result.download-json",
+      "group": "Result",
+      "feature": "Download the transcript",
+      "description": "A user can download the transcript as JSON.",
+      "where": [
+        {
+          "screen": "extract-result",
+          "state": "done",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "extract.downloadJson"
           }
         }
       ]

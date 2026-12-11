@@ -8,8 +8,8 @@ Plan: `docs/first-deploy-plan.md`.
 - The contract lives at `../platform_v/docs/app-contract/README.md` (GitHub `rethlasoft-platform/platform_v`, `docs/app-contract/`).
 
 ## Status
-Not deployed. `platform.app.json` names `frontend/Dockerfile.prod`, which does not exist yet; the frontend is still the old server-backed UI.
-See the plan for the phases.
+Not deployed. Frontend rebuilt as the browser-only SPA (phase 1 done; tests, lint, build pass). Still missing: `frontend/Dockerfile.prod`
+(named in `platform.app.json`), reviewed legal text, a real staging sign-in check. See the plan.
 
 ## Questions for platform
 Add an entry per question: what you expected, what you saw, what you need.
@@ -28,8 +28,16 @@ Add an entry per question: what you expected, what you saw, what you need.
 - **2026-12-11: `i18nKey` vs `nameKey`.** Already reported by schengen_calc; `testing.md` shows `i18nKey` but SDK 0.6.0 reads `nameKey`. We use
   `nameKey`.
 
+- **2026-12-11: Account deletion.** Expected: a way for a signed-in user to delete their own account (contract `legal-privacy.md` requires one).
+  Saw: no SDK method or endpoint. Interim: the History screen's "Delete my account" clears the user's history rows and opens a mail to
+  support@rethlasoftlabs.com. Need: a self-service delete (SDK method), or confirmation that the mail request is acceptable for staging.
+- **2026-12-11: Third-party CDNs at run time.** The browser engine (`frontend/public/engine/*.js`) imports `@huggingface/transformers` from
+  cdn.jsdelivr.net and downloads model weights from Hugging Face. Audio is not sent; the draft privacy copy says the models come from third parties. Need: is that acceptable,
+  or should the platform host the scripts and weights? Also whether a CSP is planned that would block it.
+
 ## Known app-side items
-- `backend/pyproject.toml` has an uncommitted Python 3.14 bump that disagrees with `backend/uv.lock` (`>=3.11`). Backend is not part of hosted v1.
+- `backend/` now requires Python 3.13 (relocked, tests pass). The backend is not part of hosted v1.
+- `frontend/src/screens/Legal.tsx` holds **draft** Privacy and Terms copy for review; it is not final legal text.
 
 ## Platform-owned (do not do from this repo)
 - Deploys and production tags, DNS and certificates, GoTrue redirect allow-list, data-API CORS and schemas, `verify-*` checks.

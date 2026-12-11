@@ -14,9 +14,9 @@ checkpoints) comes in a later release. *Open: owner to confirm.*
 | Phase | State |
 |---|---|
 | 0 Housekeeping | done except the Python 3.14 decision |
-| 1 Decouple the frontend from the backend | not started |
-| 2 Capability inventory (tests first) | not started |
-| 3 Platform integration (SDK, auth, history, legal) | not started |
+| 1 Decouple the frontend from the backend | done 2026-12-11 (screens, auth routes, history, engine wrapper, legal draft pages); tests, lint and build pass |
+| 2 Capability inventory (tests first) | done; tests red until phase 1 builds the screens |
+| 3 Platform integration (SDK, auth, history, legal) | mostly built inside phase 1; remaining: real staging sign-in check, reviewed legal text |
 | 4 Container and build | not started |
 | 5 Local verification | not started |
 | 6 Platform handoff | not started |

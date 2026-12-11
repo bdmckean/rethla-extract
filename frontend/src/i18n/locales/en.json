@@ -1,4 +1,8 @@
 {
+  "app": {
+    "title": "RethlaExtract",
+    "tagline": "Speaker-labeled transcripts from audio, made in your browser"
+  },
   "nav": {
     "home": "RethlaExtract",
     "history": "History",
@@ -9,7 +13,20 @@
   },
   "welcome": {
     "continueLocal": "Continue without an account",
-    "openApp": "Open app"
+    "openApp": "Open app",
+    "heroTitle": "Transcripts with speaker names, made on your own computer",
+    "heroLead": "Choose an audio file and RethlaExtract writes who said what. The transcription and the speaker detection run in your browser, so the audio never leaves your machine.",
+    "howTitle": "How it works",
+    "how1": "Choose an audio file and say which language is spoken.",
+    "how2": "Start the extraction. The first run downloads the speech models, which can take a few minutes.",
+    "how3": "Name the speakers and download the transcript as text, subtitles (SRT) or JSON.",
+    "privacyTitle": "Your audio stays with you",
+    "privacyP1": "Audio is never uploaded. Transcription and speaker detection run on your device using your browser's graphics hardware (WebGPU).",
+    "privacyP2": "An account is optional. Without one, your list of past extractions is kept in this browser only. With one, the list is saved to your account so you can see it anywhere. Only file names, folder labels, languages, dates, status and notes are saved. Never the audio and never the transcript.",
+    "reqTitle": "What you need",
+    "req1": "A recent desktop browser with WebGPU, such as current Chrome or Edge.",
+    "req2": "A computer with a decent graphics chip and 8 GB of memory or more. Long recordings take a while.",
+    "req3": "An internet connection for the first run, to download the speech models."
   },
   "footer": {
     "terms": "Terms",
@@ -17,13 +34,95 @@
     "contact": "Contact"
   },
   "extract": {
+    "title": "New extraction",
     "audioFile": "Audio file",
     "folderLabel": "Folder label (optional)",
-    "start": "Start extraction"
+    "folderHint": "Browsers cannot see where a file lives, so type a label if you want one, for example \"Interviews 2026\".",
+    "language": "Spoken language",
+    "languageEs": "Spanish",
+    "languageEn": "English",
+    "speakers": "Number of speakers (0 = detect)",
+    "start": "Start extraction",
+    "unsupported": "This browser cannot run the extraction because WebGPU is not available. Try a recent desktop Chrome or Edge.",
+    "firstRun": "The first run downloads the speech models and can take several minutes.",
+    "stage": {
+      "decode": "Reading the audio…",
+      "download": "Downloading models ({{file}}, {{pct}}%)…",
+      "transcribe": "Transcribing…",
+      "diarize": "Finding who speaks when…",
+      "merge": "Putting it together…"
+    },
+    "failed": "The extraction failed: {{message}}",
+    "resultTitle": "Transcript",
+    "summary": "{{speakers}} speakers, {{minutes}} min of audio, done in {{elapsed}} s",
+    "speakerName": "Name for speaker {{n}}",
+    "downloadText": "Download text",
+    "downloadSrt": "Download subtitles (SRT)",
+    "downloadJson": "Download JSON",
+    "saved": "Saved to your history (file name, language, date and status only).",
+    "speakerNameFirst": "Name for speaker 1"
   },
   "history": {
+    "title": "History",
+    "empty": "No extractions yet.",
+    "local": "You are not signed in, so this list lives in this browser only. Clearing your browser data erases it.",
+    "cloud": "This list is saved to your account.",
     "export": "Export history",
     "deleteAll": "Delete history",
-    "deleteAccount": "Delete my account"
+    "deleteAccount": "Delete my account",
+    "confirmDeleteAll": "Delete all history entries? This cannot be undone.",
+    "confirmDeleteAccount": "This deletes your history and opens an email to our support team to remove your account. Continue?",
+    "status": {
+      "done": "Done",
+      "failed": "Failed"
+    },
+    "speakers": "{{count}} speakers",
+    "minutes": "{{count}} min"
+  },
+  "auth": {
+    "signInTab": "Log in",
+    "signUpTab": "Create account",
+    "signInTitle": "Log in",
+    "signUpTitle": "Create your account",
+    "forgotPasswordTitle": "Reset your password",
+    "signInSubtitle": "Welcome back.",
+    "signUpSubtitle": "An account saves your history across devices.",
+    "signUpTrust": "Free. Your audio never leaves your browser.",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "passwordHint": "At least 8 characters.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "signInButton": "Log in",
+    "signUpButton": "Create account",
+    "sendResetButton": "Send reset link",
+    "forgotPasswordLink": "Forgot your password?",
+    "backToSignIn": "Back to log in",
+    "or": "or",
+    "signInWithGoogle": "Log in with Google",
+    "signUpWithGoogle": "Sign up with Google",
+    "signUpConfirmSent": "We sent a confirmation link to {email}. Open it to finish creating your account.",
+    "resetSent": "If {email} has an account, a reset link is on its way.",
+    "passwordMismatch": "The passwords do not match.",
+    "genericError": "Something went wrong. Please try again.",
+    "completingSignIn": "Completing sign-in…",
+    "resetPasswordTitle": "Choose a new password",
+    "newPassword": "New password",
+    "updatePasswordButton": "Update password",
+    "passwordUpdated": "Your password was updated.",
+    "resetLinkInvalid": "This reset link is invalid or has expired. Request a new one from the log in page."
+  },
+  "legal": {
+    "back": "Back",
+    "draftNotice": "Draft text, pending review. It is not yet the final version.",
+    "privacyTitle": "Privacy",
+    "privacyAudio": "Audio: your audio is processed in your browser and is never sent to us or stored by us.",
+    "privacyModels": "Models: the first run downloads speech models from third-party servers (Hugging Face and a content delivery network). Those servers see a download request from your browser, not your audio.",
+    "privacyLocal": "Without an account: your list of past extractions is stored in this browser's local storage and nowhere else.",
+    "privacyCloud": "With an account: we store your email and sign-in data, and the list of past extractions (file names, folder labels, languages, dates, status, notes). We do not store audio or transcripts. Our servers are in Nuremberg, Germany.",
+    "privacyRights": "Export and delete: you can export your history and delete it from the History page. To remove your account, use the button there or write to support@rethlasoftlabs.com.",
+    "termsTitle": "Terms",
+    "termsBody": "RethlaExtract is a free service of Rethlasoft Labs. Transcripts and speaker labels are produced automatically and can contain mistakes: check them before relying on them. They are not legal, medical or other professional advice. The full Terms of Service are being finalized."
   }
 }
