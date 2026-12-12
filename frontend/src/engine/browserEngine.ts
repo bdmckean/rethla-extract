@@ -53,8 +53,14 @@ async function decode(file: File): Promise<Float32Array> {
 }
 
 export const browserEngine: Engine = {
-  isSupported() {
-    return typeof navigator !== 'undefined' && 'gpu' in navigator
+  async isSupported() {
+    // `navigator.gpu` exists in browsers that have WebGPU turned off or no usable GPU; only an adapter proves it works.
+    try {
+      const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<unknown | null> } }).gpu
+      return gpu !== undefined && (await gpu.requestAdapter()) !== null
+    } catch {
+      return false
+    }
   },
 
   async run(file, options: EngineOptions, onProgress, signal): Promise<ExtractionResult> {

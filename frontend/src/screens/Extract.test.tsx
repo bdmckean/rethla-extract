@@ -32,7 +32,7 @@ afterEach(cleanup)
 
 describe('extract flow', () => {
   it('shows the transcript and saves metadata only to the browser history', async () => {
-    await runWith({ isSupported: () => true, run: async () => result })
+    await runWith({ isSupported: async () => true, run: async () => result })
     expect(await screen.findByText(/texto secreto/)).toBeTruthy()
     const [saved] = readLocal()
     expect(saved).toMatchObject({ fileName: 'entrevista.wav', folderLabel: 'Interviews', status: 'done', speakers: 1, durationSeconds: 120 })
@@ -40,7 +40,7 @@ describe('extract flow', () => {
   })
 
   it('reports a failure and records it', async () => {
-    await runWith({ isSupported: () => true, run: async () => Promise.reject(new Error('out of memory')) })
+    await runWith({ isSupported: async () => true, run: async () => Promise.reject(new Error('out of memory')) })
     expect((await screen.findByRole('alert')).textContent).toContain('out of memory')
     await waitFor(() => expect(readLocal()[0]?.status).toBe('failed'))
   })
@@ -49,10 +49,10 @@ describe('extract flow', () => {
     await i18n.changeLanguage('en')
     render(
       <MemoryRouter>
-        <Extract engine={{ isSupported: () => false, run: async () => result }} />
+        <Extract engine={{ isSupported: async () => false, run: async () => result }} />
       </MemoryRouter>,
     )
-    expect(screen.getByRole('alert').textContent).toContain('WebGPU')
+    expect((await screen.findByRole('alert')).textContent).toContain('WebGPU')
     expect((screen.getByRole('button', { name: 'Start extraction' }) as HTMLButtonElement).disabled).toBe(true)
   })
 })

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { browserEngine } from '../engine/browserEngine'
 import type { Engine, ExtractionResult, Progress } from '../engine/types'
@@ -20,12 +20,20 @@ export function Extract({ engine = browserEngine }: { engine?: Engine }) {
   const [language, setLanguage] = useState(i18n.resolvedLanguage === 'en' ? 'en' : 'es')
   const [speakers, setSpeakers] = useState(0)
   const [run, setRun] = useState<Run>({ state: 'idle' })
-  const supported = engine.isSupported()
+  // null while checking: the start button stays off until the engine proves it can run here.
+  const [supported, setSupported] = useState<boolean | null>(null)
+  useEffect(() => {
+    let active = true
+    void engine.isSupported().then((ok) => active && setSupported(ok))
+    return () => {
+      active = false
+    }
+  }, [engine])
   const running = run.state === 'running'
 
   async function start(e: FormEvent) {
     e.preventDefault()
-    if (!file || !supported || running) return
+    if (!file || supported !== true || running) return
     setRun({ state: 'running', progress: null })
     const base = {
       id: newRecordId(),
@@ -57,7 +65,7 @@ export function Extract({ engine = browserEngine }: { engine?: Engine }) {
     <>
       <section className="panel">
         <h1>{t('extract.title')}</h1>
-        {!supported && (
+        {supported === false && (
           <p className="warn" role="alert">
             {t('extract.unsupported')}
           </p>
@@ -85,7 +93,7 @@ export function Extract({ engine = browserEngine }: { engine?: Engine }) {
             <span>{t('extract.speakers')}</span>
             <input type="number" min={0} max={12} value={speakers} onChange={(e) => setSpeakers(Math.max(0, Number(e.target.value) || 0))} />
           </label>
-          <button type="submit" className="primary" disabled={!file || !supported || running}>
+          <button type="submit" className="primary" disabled={!file || supported !== true || running}>
             {t('extract.start')}
           </button>
         </form>

@@ -26,7 +26,7 @@ export type EngineOptions = {
 }
 
 export interface Engine {
-  /** False when this browser cannot run the engine (no WebGPU). */
-  isSupported(): boolean
+  /** False when this browser cannot run the engine: no WebGPU, or no usable GPU adapter. */
+  isSupported(): Promise<boolean>
   run(file: File, options: EngineOptions, onProgress: (p: Progress) => void, signal?: AbortSignal): Promise<ExtractionResult>
 }
