@@ -26,7 +26,10 @@
     "reqTitle": "What you need",
     "req1": "A recent desktop browser with WebGPU, such as current Chrome or Edge.",
     "req2": "A computer with a decent graphics chip and 8 GB of memory or more. Long recordings take a while.",
-    "req3": "An internet connection for the first run, to download the speech models."
+    "req3": "An internet connection for the first run, to download the speech models.",
+    "req4": "Hardware acceleration turned on in the browser (Chrome: Settings, System, \"Use graphics acceleration when available\"). Without it the browser cannot give the page a graphics device.",
+    "req5": "About 1 GB of free storage for the speech models, which the browser keeps for later runs.",
+    "req6": "Keep the tab open while it runs. A one-hour recording can take longer than the recording itself."
   },
   "footer": {
     "terms": "Terms",
@@ -43,7 +46,6 @@
     "languageEn": "English",
     "speakers": "Number of speakers (0 = detect)",
     "start": "Start extraction",
-    "unsupported": "This browser cannot run the extraction because WebGPU is not available. Try a recent desktop Chrome or Edge.",
     "firstRun": "The first run downloads the speech models and can take several minutes.",
     "stage": {
       "decode": "Reading the audio…",
@@ -124,5 +126,12 @@
     "privacyRights": "Export and delete: you can export your history and delete it from the History page. To remove your account, use the button there or write to support@rethlasoftlabs.com.",
     "termsTitle": "Terms",
     "termsBody": "RethlaExtract is a free service of Rethlasoft Labs. Transcripts and speaker labels are produced automatically and can contain mistakes: check them before relying on them. They are not legal, medical or other professional advice. The full Terms of Service are being finalized."
+  },
+  "support": {
+    "checking": "Checking whether this browser can run the extraction…",
+    "ok": "This browser can run the extraction.",
+    "noWebgpu": "This browser does not support WebGPU, which the extraction needs. Use a recent desktop Chrome or Edge.",
+    "noAdapter": "This browser supports WebGPU but could not get a graphics device. Turn on hardware acceleration in the browser settings, restart the browser, and check chrome://gpu: WebGPU should say \"Hardware accelerated\".",
+    "noFallback": "There is no slower fallback yet, so the extraction cannot run in this browser."
   }
 }

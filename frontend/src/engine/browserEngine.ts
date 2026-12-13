@@ -1,5 +1,5 @@
 import { mergeSpeakers, type AsrChunk, type DiarSegment } from './merge'
-import type { Engine, EngineOptions, ExtractionResult, Progress } from './types'
+import type { Engine, EngineOptions, ExtractionResult, Progress, Support } from './types'
 
 // Workers live in public/engine/ (moved from prototype/browser-poc). They load model code and weights from
 // third-party CDNs at run time; the AUDIO never leaves the machine. See PLATFORM_V_INTEGRATION_CHECKLIST.md.
@@ -52,16 +52,23 @@ async function decode(file: File): Promise<Float32Array> {
   }
 }
 
+type GpuNavigator = { gpu?: { requestAdapter(): Promise<unknown | null> } }
+
+/**
+ * `navigator.gpu` exists in browsers that have WebGPU switched off or no usable GPU (seen in the first manual run:
+ * "Failed to get GPU adapter"), so only a returned adapter proves the engine can run.
+ */
+export async function checkWebGpu(nav: GpuNavigator | undefined): Promise<Support> {
+  if (!nav?.gpu) return { ok: false, reason: 'no-webgpu' }
+  try {
+    return (await nav.gpu.requestAdapter()) !== null ? { ok: true } : { ok: false, reason: 'no-adapter' }
+  } catch {
+    return { ok: false, reason: 'no-adapter' }
+  }
+}
+
 export const browserEngine: Engine = {
-  async isSupported() {
-    // `navigator.gpu` exists in browsers that have WebGPU turned off or no usable GPU; only an adapter proves it works.
-    try {
-      const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<unknown | null> } }).gpu
-      return gpu !== undefined && (await gpu.requestAdapter()) !== null
-    } catch {
-      return false
-    }
-  },
+  checkSupport: () => checkWebGpu(typeof navigator === 'undefined' ? undefined : (navigator as GpuNavigator)),
 
   async run(file, options: EngineOptions, onProgress, signal): Promise<ExtractionResult> {
     const started = performance.now()

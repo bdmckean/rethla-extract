@@ -1,10 +1,14 @@
 import { usePlatformAuth } from '@rethlasoft-platform/auth'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { SupportNotice } from '../components/SupportNotice'
+import { browserEngine } from '../engine/browserEngine'
+import { useEngineSupport } from '../engine/useEngineSupport'
 
 export function Welcome() {
   const { t } = useTranslation()
   const { session } = usePlatformAuth()
+  const support = useEngineSupport(browserEngine)
   const list = (keys: string[]) => (
     <ul>
       {keys.map((k) => (
@@ -36,7 +40,8 @@ export function Welcome() {
       </section>
       <section className="panel">
         <h2>{t('welcome.reqTitle')}</h2>
-        {list(['welcome.req1', 'welcome.req2', 'welcome.req3'])}
+        {list(['welcome.req1', 'welcome.req2', 'welcome.req3', 'welcome.req4', 'welcome.req5', 'welcome.req6'])}
+        <SupportNotice support={support} showOk />
       </section>
     </>
   )

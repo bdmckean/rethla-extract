@@ -26,7 +26,10 @@
     "reqTitle": "Qué necesitas",
     "req1": "Un navegador de escritorio reciente con WebGPU, como Chrome o Edge actuales.",
     "req2": "Un equipo con una tarjeta gráfica decente y 8 GB de memoria o más. Las grabaciones largas tardan.",
-    "req3": "Conexión a internet la primera vez, para descargar los modelos de voz."
+    "req3": "Conexión a internet la primera vez, para descargar los modelos de voz.",
+    "req4": "Aceleración por hardware activada en el navegador (Chrome: Configuración, Sistema, \"Usar aceleración gráfica cuando esté disponible\"). Sin ella el navegador no puede dar un dispositivo gráfico a la página.",
+    "req5": "Unos 1 GB de almacenamiento libre para los modelos de voz, que el navegador conserva para las siguientes veces.",
+    "req6": "Mantén la pestaña abierta mientras se ejecuta. Una grabación de una hora puede tardar más que la propia grabación."
   },
   "footer": {
     "terms": "Términos",
@@ -43,7 +46,6 @@
     "languageEn": "Inglés",
     "speakers": "Número de hablantes (0 = detectar)",
     "start": "Iniciar extracción",
-    "unsupported": "Este navegador no puede ejecutar la extracción porque WebGPU no está disponible. Prueba con Chrome o Edge de escritorio recientes.",
     "firstRun": "La primera vez se descargan los modelos de voz y puede tardar varios minutos.",
     "stage": {
       "decode": "Leyendo el audio…",
@@ -124,5 +126,12 @@
     "privacyRights": "Exportar y borrar: puedes exportar tu historial y borrarlo desde la página Historial. Para eliminar tu cuenta, usa el botón de esa página o escribe a support@rethlasoftlabs.com.",
     "termsTitle": "Términos",
     "termsBody": "RethlaExtract es un servicio gratuito de Rethlasoft Labs. Las transcripciones y las etiquetas de hablante se generan automáticamente y pueden contener errores: revísalas antes de fiarte de ellas. No constituyen asesoramiento legal, médico ni profesional de ningún tipo. Los Términos de Servicio completos se están ultimando."
+  },
+  "support": {
+    "checking": "Comprobando si este navegador puede ejecutar la extracción…",
+    "ok": "Este navegador puede ejecutar la extracción.",
+    "noWebgpu": "Este navegador no admite WebGPU, que la extracción necesita. Usa Chrome o Edge de escritorio recientes.",
+    "noAdapter": "Este navegador admite WebGPU pero no pudo obtener un dispositivo gráfico. Activa la aceleración por hardware en los ajustes del navegador, reinícialo y revisa chrome://gpu: WebGPU debe decir \"Hardware accelerated\".",
+    "noFallback": "Todavía no hay una alternativa más lenta, así que la extracción no puede ejecutarse en este navegador."
   }
 }

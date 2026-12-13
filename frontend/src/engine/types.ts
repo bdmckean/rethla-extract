@@ -25,8 +25,10 @@ export type EngineOptions = {
   speakers: number
 }
 
+/** Why this browser cannot run the engine: no WebGPU at all, or WebGPU without a usable graphics device. */
+export type Support = { ok: true } | { ok: false; reason: 'no-webgpu' | 'no-adapter' }
+
 export interface Engine {
-  /** False when this browser cannot run the engine: no WebGPU, or no usable GPU adapter. */
-  isSupported(): Promise<boolean>
+  checkSupport(): Promise<Support>
   run(file: File, options: EngineOptions, onProgress: (p: Progress) => void, signal?: AbortSignal): Promise<ExtractionResult>
 }
