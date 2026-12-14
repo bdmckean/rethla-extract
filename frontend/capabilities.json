@@ -1,0 +1,1155 @@
+{
+  "$comment": "What a user must be able to do on each screen, and the control that exposes it. Controls are found the way a user finds them (role + accessible name, or field label); names come from the locale files via nameKey (flat dotted keys) so the check runs in every shipped language. Never delete a capability: move it to `retired` with an id, a date and a reason of 10+ characters. See platform_v docs/app-contract/testing.md.",
+  "app": "rethla_extract",
+  "languages": [
+    "en",
+    "es"
+  ],
+  "screens": {
+    "welcome": {
+      "path": "/",
+      "states": [
+        "signedOut",
+        "signedIn"
+      ]
+    },
+    "extract": {
+      "path": "/extract",
+      "states": [
+        "signedOut",
+        "signedIn"
+      ]
+    },
+    "history": {
+      "path": "/history",
+      "states": [
+        "signedOut",
+        "signedIn"
+      ]
+    },
+    "terms": {
+      "path": "/terms",
+      "states": [
+        "signedOut",
+        "signedIn"
+      ]
+    },
+    "privacy": {
+      "path": "/privacy",
+      "states": [
+        "signedOut",
+        "signedIn"
+      ]
+    },
+    "extract-result": {
+      "component": "ExtractResult",
+      "states": [
+        "done"
+      ]
+    }
+  },
+  "capabilities": [
+    {
+      "id": "nav.home",
+      "group": "Navigation",
+      "feature": "Go home",
+      "description": "From any screen, a user can return to the landing page.",
+      "where": [
+        {
+          "screen": "welcome",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.home",
+            "href": "/"
+          }
+        },
+        {
+          "screen": "welcome",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.home",
+            "href": "/"
+          }
+        },
+        {
+          "screen": "extract",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.home",
+            "href": "/"
+          }
+        },
+        {
+          "screen": "extract",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.home",
+            "href": "/"
+          }
+        },
+        {
+          "screen": "history",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.home",
+            "href": "/"
+          }
+        },
+        {
+          "screen": "history",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.home",
+            "href": "/"
+          }
+        },
+        {
+          "screen": "terms",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.home",
+            "href": "/"
+          }
+        },
+        {
+          "screen": "terms",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.home",
+            "href": "/"
+          }
+        },
+        {
+          "screen": "privacy",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.home",
+            "href": "/"
+          }
+        },
+        {
+          "screen": "privacy",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.home",
+            "href": "/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nav.history",
+      "group": "Navigation",
+      "feature": "See past extractions",
+      "description": "From any screen, a user can open their history.",
+      "where": [
+        {
+          "screen": "welcome",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.history",
+            "href": "/history"
+          }
+        },
+        {
+          "screen": "welcome",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.history",
+            "href": "/history"
+          }
+        },
+        {
+          "screen": "extract",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.history",
+            "href": "/history"
+          }
+        },
+        {
+          "screen": "extract",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.history",
+            "href": "/history"
+          }
+        },
+        {
+          "screen": "history",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.history",
+            "href": "/history"
+          }
+        },
+        {
+          "screen": "history",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.history",
+            "href": "/history"
+          }
+        },
+        {
+          "screen": "terms",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.history",
+            "href": "/history"
+          }
+        },
+        {
+          "screen": "terms",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.history",
+            "href": "/history"
+          }
+        },
+        {
+          "screen": "privacy",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.history",
+            "href": "/history"
+          }
+        },
+        {
+          "screen": "privacy",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.history",
+            "href": "/history"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nav.log-in",
+      "group": "Entry",
+      "feature": "Get into your account",
+      "description": "A returning user on any screen, including the welcome screen, can log in without going through sign-up.",
+      "where": [
+        {
+          "screen": "welcome",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.logIn",
+            "href": "/auth/login"
+          }
+        },
+        {
+          "screen": "extract",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.logIn",
+            "href": "/auth/login"
+          }
+        },
+        {
+          "screen": "history",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.logIn",
+            "href": "/auth/login"
+          }
+        },
+        {
+          "screen": "terms",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.logIn",
+            "href": "/auth/login"
+          }
+        },
+        {
+          "screen": "privacy",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.logIn",
+            "href": "/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nav.sign-up",
+      "group": "Entry",
+      "feature": "Get into your account",
+      "description": "A new user on any screen, including the welcome screen, can create an account.",
+      "where": [
+        {
+          "screen": "welcome",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.signUp",
+            "href": "/auth/register"
+          }
+        },
+        {
+          "screen": "extract",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.signUp",
+            "href": "/auth/register"
+          }
+        },
+        {
+          "screen": "history",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.signUp",
+            "href": "/auth/register"
+          }
+        },
+        {
+          "screen": "terms",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.signUp",
+            "href": "/auth/register"
+          }
+        },
+        {
+          "screen": "privacy",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "nav.signUp",
+            "href": "/auth/register"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nav.sign-out",
+      "group": "Entry",
+      "feature": "Get into your account",
+      "description": "A signed-in user on any screen can sign out.",
+      "where": [
+        {
+          "screen": "welcome",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "nav.signOut"
+          }
+        },
+        {
+          "screen": "extract",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "nav.signOut"
+          }
+        },
+        {
+          "screen": "history",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "nav.signOut"
+          }
+        },
+        {
+          "screen": "terms",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "nav.signOut"
+          }
+        },
+        {
+          "screen": "privacy",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "nav.signOut"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nav.switch-language",
+      "group": "Navigation",
+      "feature": "Change language",
+      "description": "A user on any screen can switch between English and Spanish.",
+      "where": [
+        {
+          "screen": "welcome",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "nav.switchLanguage"
+          }
+        },
+        {
+          "screen": "welcome",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "nav.switchLanguage"
+          }
+        },
+        {
+          "screen": "extract",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "nav.switchLanguage"
+          }
+        },
+        {
+          "screen": "extract",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "nav.switchLanguage"
+          }
+        },
+        {
+          "screen": "history",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "nav.switchLanguage"
+          }
+        },
+        {
+          "screen": "history",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "nav.switchLanguage"
+          }
+        },
+        {
+          "screen": "terms",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "nav.switchLanguage"
+          }
+        },
+        {
+          "screen": "terms",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "nav.switchLanguage"
+          }
+        },
+        {
+          "screen": "privacy",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "nav.switchLanguage"
+          }
+        },
+        {
+          "screen": "privacy",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "nav.switchLanguage"
+          }
+        }
+      ]
+    },
+    {
+      "id": "footer.terms",
+      "group": "Legal",
+      "feature": "Read the terms",
+      "description": "Every screen links to the Terms.",
+      "where": [
+        {
+          "screen": "welcome",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.terms",
+            "href": "/terms"
+          }
+        },
+        {
+          "screen": "welcome",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.terms",
+            "href": "/terms"
+          }
+        },
+        {
+          "screen": "extract",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.terms",
+            "href": "/terms"
+          }
+        },
+        {
+          "screen": "extract",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.terms",
+            "href": "/terms"
+          }
+        },
+        {
+          "screen": "history",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.terms",
+            "href": "/terms"
+          }
+        },
+        {
+          "screen": "history",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.terms",
+            "href": "/terms"
+          }
+        },
+        {
+          "screen": "terms",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.terms",
+            "href": "/terms"
+          }
+        },
+        {
+          "screen": "terms",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.terms",
+            "href": "/terms"
+          }
+        },
+        {
+          "screen": "privacy",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.terms",
+            "href": "/terms"
+          }
+        },
+        {
+          "screen": "privacy",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.terms",
+            "href": "/terms"
+          }
+        }
+      ]
+    },
+    {
+      "id": "footer.privacy",
+      "group": "Legal",
+      "feature": "Read the privacy policy",
+      "description": "Every screen links to the Privacy page.",
+      "where": [
+        {
+          "screen": "welcome",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.privacy",
+            "href": "/privacy"
+          }
+        },
+        {
+          "screen": "welcome",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.privacy",
+            "href": "/privacy"
+          }
+        },
+        {
+          "screen": "extract",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.privacy",
+            "href": "/privacy"
+          }
+        },
+        {
+          "screen": "extract",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.privacy",
+            "href": "/privacy"
+          }
+        },
+        {
+          "screen": "history",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.privacy",
+            "href": "/privacy"
+          }
+        },
+        {
+          "screen": "history",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.privacy",
+            "href": "/privacy"
+          }
+        },
+        {
+          "screen": "terms",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.privacy",
+            "href": "/privacy"
+          }
+        },
+        {
+          "screen": "terms",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.privacy",
+            "href": "/privacy"
+          }
+        },
+        {
+          "screen": "privacy",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.privacy",
+            "href": "/privacy"
+          }
+        },
+        {
+          "screen": "privacy",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.privacy",
+            "href": "/privacy"
+          }
+        }
+      ]
+    },
+    {
+      "id": "footer.contact",
+      "group": "Legal",
+      "feature": "Contact support",
+      "description": "Every screen links to the support address.",
+      "where": [
+        {
+          "screen": "welcome",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.contact",
+            "href": "mailto:support@rethlasoftlabs.com"
+          }
+        },
+        {
+          "screen": "welcome",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.contact",
+            "href": "mailto:support@rethlasoftlabs.com"
+          }
+        },
+        {
+          "screen": "extract",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.contact",
+            "href": "mailto:support@rethlasoftlabs.com"
+          }
+        },
+        {
+          "screen": "extract",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.contact",
+            "href": "mailto:support@rethlasoftlabs.com"
+          }
+        },
+        {
+          "screen": "history",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.contact",
+            "href": "mailto:support@rethlasoftlabs.com"
+          }
+        },
+        {
+          "screen": "history",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.contact",
+            "href": "mailto:support@rethlasoftlabs.com"
+          }
+        },
+        {
+          "screen": "terms",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.contact",
+            "href": "mailto:support@rethlasoftlabs.com"
+          }
+        },
+        {
+          "screen": "terms",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.contact",
+            "href": "mailto:support@rethlasoftlabs.com"
+          }
+        },
+        {
+          "screen": "privacy",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.contact",
+            "href": "mailto:support@rethlasoftlabs.com"
+          }
+        },
+        {
+          "screen": "privacy",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "footer.contact",
+            "href": "mailto:support@rethlasoftlabs.com"
+          }
+        }
+      ]
+    },
+    {
+      "id": "welcome.continue-without-account",
+      "group": "Entry",
+      "feature": "Use the app without an account",
+      "description": "A user can go to the extraction screen with history kept only in this browser.",
+      "where": [
+        {
+          "screen": "welcome",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "welcome.continueLocal",
+            "href": "/extract"
+          }
+        }
+      ]
+    },
+    {
+      "id": "welcome.open-app",
+      "group": "Entry",
+      "feature": "Get into your account",
+      "description": "A signed-in user can go straight to the extraction screen.",
+      "where": [
+        {
+          "screen": "welcome",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "link",
+            "nameKey": "welcome.openApp",
+            "href": "/extract"
+          }
+        }
+      ]
+    },
+    {
+      "id": "extract.choose-file",
+      "group": "Extract",
+      "feature": "Pick the audio to transcribe",
+      "description": "A user can choose an audio file from their device.",
+      "where": [
+        {
+          "screen": "extract",
+          "state": "signedOut",
+          "control": {
+            "by": "label",
+            "nameKey": "extract.audioFile"
+          }
+        },
+        {
+          "screen": "extract",
+          "state": "signedIn",
+          "control": {
+            "by": "label",
+            "nameKey": "extract.audioFile"
+          }
+        }
+      ]
+    },
+    {
+      "id": "extract.folder-label",
+      "group": "Extract",
+      "feature": "Say where the file lives",
+      "description": "A user can enter a folder label stored with the history entry.",
+      "where": [
+        {
+          "screen": "extract",
+          "state": "signedOut",
+          "control": {
+            "by": "label",
+            "nameKey": "extract.folderLabel"
+          }
+        },
+        {
+          "screen": "extract",
+          "state": "signedIn",
+          "control": {
+            "by": "label",
+            "nameKey": "extract.folderLabel"
+          }
+        }
+      ]
+    },
+    {
+      "id": "extract.start",
+      "group": "Extract",
+      "feature": "Run the extraction",
+      "description": "A user can start the in-browser extraction.",
+      "where": [
+        {
+          "screen": "extract",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "extract.start"
+          }
+        },
+        {
+          "screen": "extract",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "extract.start"
+          }
+        }
+      ]
+    },
+    {
+      "id": "history.export",
+      "group": "History",
+      "feature": "Export my data",
+      "description": "A user can export their history.",
+      "where": [
+        {
+          "screen": "history",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "history.export"
+          }
+        },
+        {
+          "screen": "history",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "history.export"
+          }
+        }
+      ]
+    },
+    {
+      "id": "history.delete-all",
+      "group": "History",
+      "feature": "Delete my data",
+      "description": "A user can delete their history (browser copy, and cloud copy when signed in).",
+      "where": [
+        {
+          "screen": "history",
+          "state": "signedOut",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "history.deleteAll"
+          }
+        },
+        {
+          "screen": "history",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "history.deleteAll"
+          }
+        }
+      ]
+    },
+    {
+      "id": "history.delete-account",
+      "group": "History",
+      "feature": "Delete my account",
+      "description": "A signed-in user can delete their account and its stored history.",
+      "where": [
+        {
+          "screen": "history",
+          "state": "signedIn",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "history.deleteAccount"
+          }
+        }
+      ]
+    },
+    {
+      "id": "extract.language",
+      "group": "Extract",
+      "feature": "Say which language is spoken",
+      "description": "A user can choose the spoken language (Spanish or English).",
+      "where": [
+        {
+          "screen": "extract",
+          "state": "signedOut",
+          "control": {
+            "by": "label",
+            "nameKey": "extract.language"
+          }
+        },
+        {
+          "screen": "extract",
+          "state": "signedIn",
+          "control": {
+            "by": "label",
+            "nameKey": "extract.language"
+          }
+        }
+      ]
+    },
+    {
+      "id": "extract.speakers",
+      "group": "Extract",
+      "feature": "Say how many people speak",
+      "description": "A user can enter the number of speakers, or 0 to detect it.",
+      "where": [
+        {
+          "screen": "extract",
+          "state": "signedOut",
+          "control": {
+            "by": "label",
+            "nameKey": "extract.speakers"
+          }
+        },
+        {
+          "screen": "extract",
+          "state": "signedIn",
+          "control": {
+            "by": "label",
+            "nameKey": "extract.speakers"
+          }
+        }
+      ]
+    },
+    {
+      "id": "result.rename-speaker",
+      "group": "Result",
+      "feature": "Name the speakers",
+      "description": "A user can type a name for each detected speaker.",
+      "where": [
+        {
+          "screen": "extract-result",
+          "state": "done",
+          "control": {
+            "by": "label",
+            "nameKey": "extract.speakerNameFirst"
+          }
+        }
+      ]
+    },
+    {
+      "id": "result.download-text",
+      "group": "Result",
+      "feature": "Download the transcript",
+      "description": "A user can download the transcript as plain text.",
+      "where": [
+        {
+          "screen": "extract-result",
+          "state": "done",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "extract.downloadText"
+          }
+        }
+      ]
+    },
+    {
+      "id": "result.download-srt",
+      "group": "Result",
+      "feature": "Download the transcript",
+      "description": "A user can download the transcript as SRT subtitles.",
+      "where": [
+        {
+          "screen": "extract-result",
+          "state": "done",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "extract.downloadSrt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "result.download-json",
+      "group": "Result",
+      "feature": "Download the transcript",
+      "description": "A user can download the transcript as JSON.",
+      "where": [
+        {
+          "screen": "extract-result",
+          "state": "done",
+          "control": {
+            "by": "role",
+            "role": "button",
+            "nameKey": "extract.downloadJson"
+          }
+        }
+      ]
+    }
+  ],
+  "retired": []
+}

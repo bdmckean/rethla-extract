@@ -235,3 +235,6 @@ output/
 # Pipeline / CLI artifacts next to transcripts (checkpoints, timing log)
 *_after_align.json
 extraction_timings.csv
+
+# Automatically added by wtmux_init.sh to ignore worktree directories
+worktrees/

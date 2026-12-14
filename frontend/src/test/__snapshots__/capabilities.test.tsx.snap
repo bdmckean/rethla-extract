@@ -1,0 +1,149 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`extract result view (component screen) > interactive elements (snapshot) 1`] = `
+[
+  "button: Download JSON",
+  "button: Download subtitles (SRT)",
+  "button: Download text",
+  "textbox: Name for speaker 1",
+  "textbox: Name for speaker 2",
+]
+`;
+
+exports[`interactive elements per screen and state (snapshot) > extract (signedIn, en) 1`] = `
+[
+  "button: Español",
+  "button: Sign out",
+  "button: Start extraction",
+  "combobox: Spoken language",
+  "link: Contact -> mailto:support@rethlasoftlabs.com",
+  "link: History -> /history",
+  "link: Privacy -> /privacy",
+  "link: RethlaExtract -> /",
+  "link: Terms -> /terms",
+  "textbox: Folder label (optional)",
+]
+`;
+
+exports[`interactive elements per screen and state (snapshot) > extract (signedOut, en) 1`] = `
+[
+  "button: Español",
+  "button: Start extraction",
+  "combobox: Spoken language",
+  "link: Contact -> mailto:support@rethlasoftlabs.com",
+  "link: Create account -> /auth/register",
+  "link: History -> /history",
+  "link: Log in -> /auth/login",
+  "link: Privacy -> /privacy",
+  "link: RethlaExtract -> /",
+  "link: Terms -> /terms",
+  "textbox: Folder label (optional)",
+]
+`;
+
+exports[`interactive elements per screen and state (snapshot) > history (signedIn, en) 1`] = `
+[
+  "button: Delete history",
+  "button: Delete my account",
+  "button: Español",
+  "button: Export history",
+  "button: Sign out",
+  "link: Contact -> mailto:support@rethlasoftlabs.com",
+  "link: History -> /history",
+  "link: Privacy -> /privacy",
+  "link: RethlaExtract -> /",
+  "link: Terms -> /terms",
+]
+`;
+
+exports[`interactive elements per screen and state (snapshot) > history (signedOut, en) 1`] = `
+[
+  "button: Delete history",
+  "button: Español",
+  "button: Export history",
+  "link: Contact -> mailto:support@rethlasoftlabs.com",
+  "link: Create account -> /auth/register",
+  "link: History -> /history",
+  "link: Log in -> /auth/login",
+  "link: Privacy -> /privacy",
+  "link: RethlaExtract -> /",
+  "link: Terms -> /terms",
+]
+`;
+
+exports[`interactive elements per screen and state (snapshot) > privacy (signedIn, en) 1`] = `
+[
+  "button: Español",
+  "button: Sign out",
+  "link: Contact -> mailto:support@rethlasoftlabs.com",
+  "link: History -> /history",
+  "link: Privacy -> /privacy",
+  "link: RethlaExtract -> /",
+  "link: Terms -> /terms",
+]
+`;
+
+exports[`interactive elements per screen and state (snapshot) > privacy (signedOut, en) 1`] = `
+[
+  "button: Español",
+  "link: Contact -> mailto:support@rethlasoftlabs.com",
+  "link: Create account -> /auth/register",
+  "link: History -> /history",
+  "link: Log in -> /auth/login",
+  "link: Privacy -> /privacy",
+  "link: RethlaExtract -> /",
+  "link: Terms -> /terms",
+]
+`;
+
+exports[`interactive elements per screen and state (snapshot) > terms (signedIn, en) 1`] = `
+[
+  "button: Español",
+  "button: Sign out",
+  "link: Contact -> mailto:support@rethlasoftlabs.com",
+  "link: History -> /history",
+  "link: Privacy -> /privacy",
+  "link: RethlaExtract -> /",
+  "link: Terms -> /terms",
+]
+`;
+
+exports[`interactive elements per screen and state (snapshot) > terms (signedOut, en) 1`] = `
+[
+  "button: Español",
+  "link: Contact -> mailto:support@rethlasoftlabs.com",
+  "link: Create account -> /auth/register",
+  "link: History -> /history",
+  "link: Log in -> /auth/login",
+  "link: Privacy -> /privacy",
+  "link: RethlaExtract -> /",
+  "link: Terms -> /terms",
+]
+`;
+
+exports[`interactive elements per screen and state (snapshot) > welcome (signedIn, en) 1`] = `
+[
+  "button: Español",
+  "button: Sign out",
+  "link: Contact -> mailto:support@rethlasoftlabs.com",
+  "link: History -> /history",
+  "link: Open app -> /extract",
+  "link: Privacy -> /privacy",
+  "link: RethlaExtract -> /",
+  "link: Terms -> /terms",
+]
+`;
+
+exports[`interactive elements per screen and state (snapshot) > welcome (signedOut, en) 1`] = `
+[
+  "button: Español",
+  "link: Contact -> mailto:support@rethlasoftlabs.com",
+  "link: Continue without an account -> /extract",
+  "link: Create account -> /auth/register",
+  "link: History -> /history",
+  "link: Log in -> /auth/login",
+  "link: Privacy -> /privacy",
+  "link: RethlaExtract -> /",
+  "link: Terms -> /terms",
+]
+`;

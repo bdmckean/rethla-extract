@@ -28,6 +28,7 @@
         ]
       },
       "env": {
+        "GITHUB_PACKAGES_TOKEN": "${platform.packages_token}",
         "VITE_PLATFORM_SUPABASE_URL": "${platform.auth_url}",
         "VITE_PLATFORM_SUPABASE_ANON_KEY": "${platform.anon_key}",
         "VITE_PLATFORM_DATA_API_URL": "${platform.data_api_url}",
