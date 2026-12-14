@@ -131,7 +131,7 @@
     "checking": "Comprobando si este navegador puede ejecutar la extracción…",
     "ok": "Este navegador puede ejecutar la extracción.",
     "noWebgpu": "Este navegador no admite WebGPU, que la extracción necesita. Usa Chrome o Edge de escritorio recientes.",
-    "noAdapter": "Este navegador admite WebGPU pero no pudo obtener un dispositivo gráfico. Activa la aceleración por hardware en los ajustes del navegador, reinícialo y revisa chrome://gpu: WebGPU debe decir \"Hardware accelerated\".",
+    "noAdapter": "Este navegador admite WebGPU pero no pudo obtener un dispositivo gráfico. Lo más frecuente es que la aceleración por hardware esté desactivada: abre chrome://settings/system, activa \"Usar aceleración gráfica cuando esté disponible\" y reinicia el navegador. Si ya está activada, cierra el navegador por completo y vuelve a abrirlo, y revisa chrome://gpu: WebGPU debe decir \"Hardware accelerated\".",
     "noFallback": "Todavía no hay una alternativa más lenta, así que la extracción no puede ejecutarse en este navegador."
   }
 }

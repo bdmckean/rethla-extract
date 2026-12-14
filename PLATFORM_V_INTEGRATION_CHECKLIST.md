@@ -35,6 +35,9 @@ Add an entry per question: what you expected, what you saw, what you need.
   or should the platform host the scripts and weights? Also whether a CSP is planned that would block it.
 
 ## Known app-side items
+- **Browsers without a GPU.** First manual run (2026-12-13): Chrome 159 on an Apple M5 had "Use graphics acceleration when available" switched off
+  (`chrome://gpu`: "GPU access is disabled in chrome://settings"), so WebGPU had no adapter. The app now detects this and says what to do; there is no
+  CPU fallback in v1. Expect some users to hit it; the premium tier on our own compute is the later answer.
 - `backend/` now requires Python 3.13 (relocked, tests pass). The backend is not part of hosted v1.
 - `frontend/src/screens/Legal.tsx` holds **draft** Privacy and Terms copy for review; it is not final legal text.
 

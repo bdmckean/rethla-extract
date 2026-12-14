@@ -131,7 +131,7 @@
     "checking": "Checking whether this browser can run the extraction…",
     "ok": "This browser can run the extraction.",
     "noWebgpu": "This browser does not support WebGPU, which the extraction needs. Use a recent desktop Chrome or Edge.",
-    "noAdapter": "This browser supports WebGPU but could not get a graphics device. Turn on hardware acceleration in the browser settings, restart the browser, and check chrome://gpu: WebGPU should say \"Hardware accelerated\".",
+    "noAdapter": "This browser supports WebGPU but could not get a graphics device. Most often hardware acceleration is switched off: open chrome://settings/system, turn on \"Use graphics acceleration when available\", and relaunch the browser. If it is already on, quit the browser completely and reopen it, then check chrome://gpu: WebGPU should say \"Hardware accelerated\".",
     "noFallback": "There is no slower fallback yet, so the extraction cannot run in this browser."
   }
 }
